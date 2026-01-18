@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HYDRA Web Calculator</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0e1621;
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+}
+
+input {
+    width: 400px;
+    padding: 10px;
+    font-size: 18px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #0f0;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🔱 HYDRA CALCULATOR 🔱</h1>
+<p>BUILDING BETTER WORLD</p>
+
+<input id="expr" placeholder="Enter expression">
+<br>
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="output"></div>
+
+<script>
+
+// Fraction class for exact math
+class Fraction {
+    constructor(n, d = 1) {
+        this.n = n;
+        this.d = d;
+        this.simplify();
+    }
+
+    simplify() {
+        let gcd = (a, b) => b ? gcd(b, a % b) : a;
+        let g = gcd(this.n, this.d);
+        this.n /= g;
+        this.d /= g;
+    }
+
+    add(f) {
+        return new Fraction(this.n * f.d + f.n * this.d, this.d * f.d);
+    }
+
+    sub(f) {
+        return new Fraction(this.n * f.d - f.n * this.d, this.d * f.d);
+    }
+
+    mul(f) {
+        return new Fraction(this.n * f.n, this.d * f.d);
+    }
+
+    div(f) {
+        return new Fraction(this.n * f.d, this.d * f.n);
+    }
+
+    value() {
+        return this.n / this.d;
+    }
+
+    toString() {
+        if (this.d === 1) return this.n.toString();
+        return this.n + "/" + this.d;
+    }
+}
+
+// Core evaluator
+function evalExpression(expr) {
+
+    expr = expr.replace(/\^/g, "**");
+
+    expr = expr.replace(/(\d)\s*\(/g, "$1*(");
+    expr = expr.replace(/\)\s*(\d)/g, ")*$1");
+    expr = expr.replace(/\)\s*\(/g, ")*(");
+
+    try {
+        let result = Function("return " + expr)();
+
+        let frac = new Fraction(result * 1000000, 1000000);
+
+        return frac;
+
+    } catch (e) {
+        throw "Invalid Expression";
+    }
+}
+
+function calculate() {
+
+    let expr = document.getElementById("expr").value;
+
+    try {
+        let result = evalExpression(expr);
+
+        let output = "Result: " + result.toString();
+
+        if (result.d !== 1) {
+            output += " (≈ " + result.value() + ")";
+        }
+
+        document.getElementById("output").innerHTML =
+            output + "<br><br>HYDRA<br>BUILDING BETTER WORLD";
+
+    } catch (e) {
+        document.getElementById("output").innerHTML =
+            "Error: " + e + "<br><br>HYDRA<br>BUILDING BETTER WORLD";
+    }
+}
+
+</script>
+
+</body>
+</html>
